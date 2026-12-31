@@ -1,0 +1,1950 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>大和自転車鉄道 自動放送システム</title>
+<style>
+  :root {
+    --bg-color: #f4f6f9;
+    --panel-bg: #ffffff;
+    --border-color: #222222;
+    --accent-red: #ff3b5c;
+    --accent-blue: #005bac;
+    --text-main: #111111;
+    --text-sub: #555555;
+    --btn-gray: #e9ecef;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Hiragino Kaku Gothic ProN", "Meiryo", "Noto Sans JP", sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 12px;
+  }
+
+  .app-container {
+    width: 100%;
+    max-width: 960px;
+    background: var(--panel-bg);
+    border: 3px solid var(--border-color);
+    border-radius: 14px;
+    padding: 18px 22px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  }
+
+  /* ヘッダー */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid #e0e0e0;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .system-title {
+    font-size: clamp(1.3rem, 3.2vw, 1.9rem);
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: 0.04em;
+  }
+
+  .header-right {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .clock-display {
+    font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mode-switch-btn {
+    padding: 6px 14px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    background: #222;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    display: none;
+  }
+
+  .mode-switch-btn:hover {
+    background: #444;
+  }
+
+  .screen {
+    display: none;
+  }
+  .screen.active {
+    display: block;
+  }
+
+  /* ====================
+     0. パスワード認証画面
+  ==================== */
+  .login-box {
+    max-width: 420px;
+    margin: 30px auto;
+    padding: 24px;
+    background: #f8fafc;
+    border: 2px solid #334155;
+    border-radius: 12px;
+    text-align: center;
+  }
+
+  .login-box h2 {
+    font-size: 1.3rem;
+    margin-bottom: 10px;
+    color: #0f172a;
+  }
+
+  .login-box p {
+    font-size: 0.9rem;
+    color: #475569;
+    margin-bottom: 18px;
+  }
+
+  .login-display {
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 14px;
+    font-size: 1.35rem;
+    font-weight: 800;
+    background: #ffffff;
+    border: 2px solid #64748b;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    text-align: center;
+    letter-spacing: 0.22em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+  }
+
+  .keypad-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .keypad-row {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .key-btn {
+    flex: 1 1 0;
+    max-width: 38px;
+    padding: 11px 0;
+    font-size: 0.98rem;
+    font-weight: 800;
+    background: #ffffff;
+    color: #0f172a;
+    border: 1.5px solid #94a3b8;
+    border-radius: 6px;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  .key-btn:active {
+    background: #dbeafe;
+    border-color: var(--accent-blue);
+  }
+
+  .keypad-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .key-action-btn {
+    padding: 10px 6px;
+    font-size: 0.95rem;
+    font-weight: 800;
+    background: #e2e8f0;
+    color: #0f172a;
+    border: 1.5px solid #64748b;
+    border-radius: 7px;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  .key-action-btn:active {
+    background: #cbd5e1;
+  }
+
+  .login-btn {
+    width: 100%;
+    padding: 12px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    background: var(--accent-blue);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .login-btn:hover {
+    opacity: 0.92;
+  }
+
+  .login-error {
+    color: #dc2626;
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-top: 10px;
+    min-height: 1.4em;
+  }
+
+  /* ====================
+     1. 初期設定画面
+  ==================== */
+  .setup-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: #f9fafb;
+    padding: 12px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 8px;
+  }
+
+  .form-group label {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #333;
+  }
+
+  .form-group select {
+    font-size: 1rem;
+    padding: 8px 10px;
+    border: 1.5px solid #888;
+    border-radius: 6px;
+    background: #fff;
+    font-weight: 600;
+  }
+
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .checkbox-row input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+  }
+
+  .sub-options {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed #ccc;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .start-btn {
+    width: 100%;
+    padding: 16px;
+    font-size: 1.25rem;
+    font-weight: 800;
+    background: var(--accent-blue);
+    color: #fff;
+    border: 3px solid #003f7d;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+
+  .start-btn:hover {
+    opacity: 0.9;
+  }
+
+  /* ====================
+     2. 放送操作画面
+  ==================== */
+  .status-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    background: #eef2f7;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+    border: 1px solid #cbd5e1;
+  }
+
+  .status-badge {
+    background: #fff;
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid #94a3b8;
+  }
+
+  .train-banner {
+    font-size: clamp(1.7rem, 4.8vw, 2.8rem);
+    font-weight: 900;
+    margin: 10px 0 18px 0;
+    letter-spacing: 0.03em;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 14px;
+  }
+
+  .train-type-box {
+    background: #111;
+    color: #fff;
+    padding: 4px 14px;
+    border-radius: 6px;
+    font-size: 0.85em;
+  }
+
+  .next-and-door-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding: 12px 0;
+    border-top: 2px solid #eee;
+    border-bottom: 2px solid #eee;
+  }
+
+  .next-station-display {
+    font-size: clamp(1.5rem, 4vw, 2.4rem);
+    font-weight: 800;
+  }
+
+  .next-station-code {
+    font-size: 0.65em;
+    color: #444;
+    margin-left: 6px;
+  }
+
+  .door-control-area {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .door-label {
+    font-size: clamp(1.3rem, 3vw, 1.9rem);
+    font-weight: 800;
+  }
+
+  .door-buttons {
+    display: flex;
+    gap: 12px;
+  }
+
+  .door-btn {
+    width: 72px;
+    height: 72px;
+    font-size: 2rem;
+    font-weight: 900;
+    background: #fff;
+    color: #111;
+    border: 6px solid #111;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.12s;
+  }
+
+  .door-btn.selected {
+    background: #111;
+    color: #fff;
+  }
+
+  /* メイン再生ボタン＆操作群 */
+  .primary-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .play-main-btn {
+    flex: 2 1 240px;
+    min-height: 82px;
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    font-weight: 900;
+    background: #ffffff;
+    color: #111111;
+    border: 8px solid var(--accent-red);
+    border-radius: 12px;
+    cursor: pointer;
+    letter-spacing: 0.15em;
+    transition: background 0.12s, transform 0.08s;
+  }
+
+  .play-main-btn:active {
+    transform: scale(0.98);
+  }
+
+  .play-main-btn.playing {
+    background: #fff0f3;
+  }
+
+  .step-controls {
+    flex: 3 1 320px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .ctrl-btn {
+    padding: 12px 10px;
+    font-size: 1rem;
+    font-weight: 800;
+    background: var(--btn-gray);
+    color: #111;
+    border: 2px solid #444;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .ctrl-btn:hover {
+    background: #dde2e6;
+  }
+
+  .ctrl-btn.arrival-btn {
+    background: #fee2e2;
+    border-color: #dc2626;
+    color: #991b1b;
+  }
+
+  .ctrl-btn.advance-station {
+    background: #e0f2fe;
+    border-color: #0284c7;
+    color: #0369a1;
+  }
+
+  /* 放送モード切替タブ（出発・次駅全文 vs 到着前案内） */
+  .mode-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .mode-tab {
+    flex: 1;
+    padding: 10px;
+    font-size: 0.95rem;
+    font-weight: 800;
+    border: 2px solid #94a3b8;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: #475569;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .mode-tab.active {
+    background: #111;
+    color: #fff;
+    border-color: #111;
+  }
+
+  /* 放送プレビューボックス */
+  .preview-box {
+    background: #1e293b;
+    color: #f8fafc;
+    padding: 14px 16px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+  }
+
+  .preview-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: #94a3b8;
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+
+  .preview-text {
+    font-size: 1.1rem;
+    line-height: 1.65;
+    font-weight: 600;
+    min-height: 3.4em;
+  }
+
+  .voice-notice {
+    font-size: 0.82rem;
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    padding: 8px 12px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    display: none;
+  }
+
+  /* 音量・補助ツールバー */
+  .footer-tools {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #ddd;
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  .volume-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .volume-control input[type="range"] {
+    width: 130px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 600px) {
+    .app-container {
+      padding: 12px 14px;
+    }
+    .door-btn {
+      width: 60px;
+      height: 60px;
+      font-size: 1.6rem;
+      border-width: 5px;
+    }
+    .play-main-btn {
+      min-height: 70px;
+      border-width: 6px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- 共通ヘッダー -->
+  <header class="header">
+    <div class="system-title">大和自転車鉄道<br>自動放送システム</div>
+    <div class="header-right">
+      <div class="clock-display" id="clockDisplay">2026/01/01 00:00</div>
+      <button class="mode-switch-btn" id="toggleScreenBtn">設定画面へ戻る</button>
+    </div>
+  </header>
+
+  <!-- ==================== 0. パスワード認証画面 ==================== -->
+  <section id="loginScreen" class="screen active">
+    <div class="login-box">
+      <h2>パスワード認証</h2>
+      <p>画面内のキーボードをタップしてパスワードを入力してください。</p>
+      <div id="passwordDisplay" class="login-display" aria-label="入力中のパスワード"></div>
+      <div class="checkbox-row" style="justify-content:center; margin-bottom:10px;">
+        <input type="checkbox" id="showPasswordCheck">
+        <label for="showPasswordCheck" style="font-weight:700; cursor:pointer;">パスワードを表示</label>
+      </div>
+      <div class="keypad-actions" style="grid-template-columns: 1fr 1fr;">
+        <button type="button" id="backspaceBtn" class="key-action-btn">1文字削除</button>
+        <button type="button" id="clearPinBtn" class="key-action-btn">クリア</button>
+      </div>
+      <div id="keypadRows" class="keypad-rows"></div>
+      <button type="button" id="loginBtn" class="login-btn">認証して起動</button>
+      <div id="loginError" class="login-error"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 1. 初期設定画面 ==================== -->
+  <section id="setupScreen" class="screen">
+    <div class="setup-grid">
+      <!-- 1. 路線 -->
+      <div class="form-group">
+        <label for="lineSelect">1. 路線</label>
+        <select id="lineSelect"></select>
+      </div>
+
+      <!-- 2. 始発駅 -->
+      <div class="form-group">
+        <label for="originSelect">2. 始発駅</label>
+        <select id="originSelect"></select>
+      </div>
+
+      <!-- 3. 列車種別 -->
+      <div class="form-group">
+        <label for="typeSelect">3. 列車種別</label>
+        <select id="typeSelect"></select>
+      </div>
+
+      <!-- 4. 終着駅（直通運転チェックで直通先の行き先を選択） -->
+      <div class="form-group">
+        <label for="destSelect">4. 終着駅</label>
+        <select id="destSelect"></select>
+
+        <div class="checkbox-row" style="margin-top: 8px;">
+          <input type="checkbox" id="throughCheck">
+          <label for="throughCheck" style="font-weight:700; cursor:pointer; color:#005bac;">直通運転</label>
+        </div>
+        <div class="sub-options" id="throughOptions" style="display:none;">
+          <label for="throughLineSelect">直通先の路線</label>
+          <select id="throughLineSelect"></select>
+        </div>
+      </div>
+
+      <!-- 5. 種別変更の有無 -->
+      <div class="form-group">
+        <label>5. 種別変更の設定</label>
+        <div class="checkbox-row">
+          <input type="checkbox" id="typeChangeCheck">
+          <label for="typeChangeCheck" style="font-weight:600; cursor:pointer;">途中駅から種別を変更する</label>
+        </div>
+        <div class="sub-options" id="typeChangeOptions" style="display:none;">
+          <label for="typeChangeStationSelect">種別変更駅</label>
+          <select id="typeChangeStationSelect"></select>
+          <label for="newTypeSelect">変更後の種別</label>
+          <select id="newTypeSelect"></select>
+        </div>
+      </div>
+    </div>
+
+    <button class="start-btn" id="startSystemBtn">この設定で自動放送を開始する</button>
+  </section>
+
+  <!-- ==================== 2. 放送操作画面 ==================== -->
+  <section id="operationScreen" class="screen">
+    <div id="voiceNoticeBox" class="voice-notice"></div>
+
+    <!-- 現在の運行状態 -->
+    <div class="status-bar">
+      <span>路線: <span class="status-badge" id="dispLine">-</span></span>
+      <span>現在駅: <span class="status-badge" id="dispCurrentStation">-</span></span>
+      <span>放送モード: <span class="status-badge" id="dispModeName">出発・次駅案内（全文）</span></span>
+    </div>
+
+    <!-- 種別名 〇〇行き -->
+    <div class="train-banner">
+      <span class="train-type-box" id="dispTrainType">種別名</span>
+      <span id="dispDestination">〇〇行き</span>
+    </div>
+
+    <!-- 次駅 ＆ 出口方向（左・右） -->
+    <div class="next-and-door-row">
+      <div class="next-station-display">
+        次:<span id="dispNextStation">xxxxxx</span><span class="next-station-code" id="dispNextCode"></span>
+      </div>
+
+      <div class="door-control-area">
+        <span class="door-label">出口方向</span>
+        <div class="door-buttons">
+          <button type="button" class="door-btn" id="doorLeftBtn" title="左側開扉">左</button>
+          <button type="button" class="door-btn" id="doorRightBtn" title="右側開扉">右</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 放送モード切替（全文出発案内 / 到着前案内） -->
+    <div class="mode-tabs">
+      <button type="button" class="mode-tab active" id="tabDeparture">① 出発・次駅案内（全文一括再生）</button>
+      <button type="button" class="mode-tab" id="tabArrival">② 到着前案内（まもなく〇〇）</button>
+    </div>
+
+    <!-- メイン再生ボタン＆各種操作 -->
+    <div class="primary-controls">
+      <button type="button" class="play-main-btn" id="playMainBtn">再生</button>
+
+      <div class="step-controls">
+        <button type="button" class="ctrl-btn" id="pauseResumeBtn">一時停止</button>
+        <button type="button" class="ctrl-btn" id="stopBtn">停止 / リセット</button>
+        <button type="button" class="ctrl-btn arrival-btn" id="switchToArrivalBtn">到着前放送へ切替</button>
+        <button type="button" class="ctrl-btn advance-station" id="nextStationBtn">次駅へ進む ⏭</button>
+      </div>
+    </div>
+
+    <!-- 放送内容プレビュー -->
+    <div class="preview-box">
+      <div class="preview-header">
+        <span>再生される放送全文プレビュー（日本語・英語連続再生）</span>
+        <span id="speechStatusText">待機中</span>
+      </div>
+      <div class="preview-text" id="previewText">ここに放送内容が表示されます。</div>
+    </div>
+
+    <!-- 音量・その他 -->
+    <div class="footer-tools">
+      <div class="volume-control">
+        <label for="volumeSlider">音量:</label>
+        <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="1">
+        <span id="volumeValue">100%</span>
+      </div>
+      <div>
+        <span id="routeSummaryText" style="color:#555; font-size:0.85rem;"></span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+/**
+ * =====================================================================
+ * 大和自転車鉄道 全路線データベース
+ * =====================================================================
+ */
+const LINES_DATA = [
+  {
+    id: "fukuda_line",
+    name: "福田線",
+    announceNameJa: "福田線",
+    announceNameEn: "Fukuda Line",
+    stations: [
+      { name: "大和", en: "Yamato", code: "YF-01" },
+      { name: "大和警察署前", en: "Yamato Police Station", code: "YF-02" },
+      { name: "引地台中学校", en: "Hikichidai Junior High School", code: "YF-03" },
+      { name: "引地台公園", en: "Hikichidai Park", code: "YF-04" },
+      { name: "福田七丁目", en: "Fukuda 7-chome", code: "YF-05" },
+      { name: "鈴木家", en: "Suzukike", code: "YF-06" },
+      { name: "福田五丁目", en: "Fukuda 5-chome", code: "YF-07" },
+      { name: "福田小学校", en: "Fukuda Elementary School", code: "YF-08" },
+      { name: "中央高座", en: "Chuo-Koza", code: "YF-09" },
+      { name: "南大和", en: "Minami-Yamato", code: "YF-10" }
+    ],
+    allowedOrigins: ["大和", "引地台公園", "福田七丁目", "福田小学校", "南大和"],
+    trainTypes: [
+      {
+        id: "express",
+        name: "急行",
+        en: "express",
+        stops: ["大和", "引地台公園", "福田七丁目", "福田小学校", "南大和"]
+      },
+      {
+        id: "express_suzukike",
+        name: "急行（鈴木家停車）",
+        displayName: "急行",
+        en: "express",
+        stops: ["大和", "引地台公園", "福田七丁目", "鈴木家", "福田小学校", "南大和"]
+      },
+      {
+        id: "commuter_express",
+        name: "通勤急行",
+        en: "commuter express",
+        stops: ["大和", "引地台中学校", "福田七丁目", "福田小学校", "南大和"]
+      },
+      {
+        id: "semi_express",
+        name: "準急",
+        en: "semi-express",
+        stops: ["大和", "引地台中学校", "引地台公園", "福田七丁目", "鈴木家", "福田小学校", "南大和"]
+      },
+      {
+        id: "local",
+        name: "各駅停車",
+        en: "local",
+        stops: ["大和", "大和警察署前", "引地台中学校", "引地台公園", "福田七丁目", "鈴木家", "福田五丁目", "福田小学校", "中央高座", "南大和"]
+      },
+      {
+        id: "daikango",
+        name: "代官号",
+        en: "Daikan-go",
+        customRoute: [
+          { name: "大和", en: "Yamato", code: "YF-01" },
+          { name: "引地台中学校", en: "Hikichidai Junior High School", code: "YF-03" },
+          { name: "引地台公園", en: "Hikichidai Park", code: "YF-04" },
+          { name: "福田七丁目", en: "Fukuda 7-chome", code: "YF-05" },
+          { name: "御岳橋", en: "Ontakebashi", code: "YF-13" },
+          { name: "白砂公園", en: "Shirasuna Park", code: "YF-14" },
+          { name: "代官", en: "Daikan", code: "YF-15" }
+        ],
+        allowedOrigins: ["大和", "福田七丁目"],
+        fixedDestination: "代官",
+        stops: ["大和", "引地台中学校", "引地台公園", "福田七丁目", "御岳橋", "白砂公園", "代官"]
+      }
+    ]
+  },
+  {
+    id: "sakuragaoka_branch",
+    name: "桜ヶ丘支線",
+    announceNameJa: "桜ヶ丘支線",
+    announceNameEn: "Sakuragaoka Branch Line",
+    stations: [
+      { name: "福田七丁目", en: "Fukuda 7-chome", code: "YF-05" },
+      { name: "富士見橋公園", en: "Fujimibashi Park", code: "YF-11" },
+      { name: "桜ヶ丘", en: "Sakuragaoka", code: "YF-12" }
+    ],
+    allowedOrigins: ["福田七丁目", "桜ヶ丘"],
+    trainTypes: [
+      {
+        id: "unset",
+        name: "（種別未設定）",
+        displayName: "",
+        en: "",
+        stops: ["福田七丁目", "富士見橋公園", "桜ヶ丘"]
+      }
+    ]
+  },
+  {
+    id: "daikan_branch",
+    name: "代官支線",
+    announceNameJa: "代官支線",
+    announceNameEn: "Daikan Branch Line",
+    stations: [
+      { name: "福田七丁目", en: "Fukuda 7-chome", code: "YF-05" },
+      { name: "御岳橋", en: "Ontakebashi", code: "YF-13" },
+      { name: "白砂公園", en: "Shirasuna Park", code: "YF-14" },
+      { name: "代官", en: "Daikan", code: "YF-15" }
+    ],
+    allowedOrigins: ["福田七丁目", "代官"],
+    trainTypes: [
+      {
+        id: "daikango_branch",
+        name: "代官号",
+        en: "Daikan-go",
+        stops: ["福田七丁目", "御岳橋", "白砂公園", "代官"]
+      }
+    ]
+  },
+  {
+    id: "daikan_line",
+    name: "代官線",
+    announceNameJa: "代官線",
+    announceNameEn: "Daikan Line",
+    stations: [
+      { name: "代官", en: "Daikan", code: "" },
+      { name: "南代官", en: "Minami-Daikan", code: "" },
+      { name: "八幡橋", en: "Hachimanbashi", code: "" },
+      { name: "学校前", en: "Gakko-mae", code: "" },
+      { name: "南大和", en: "Minami-Yamato", code: "" },
+      { name: "渋谷五丁目", en: "Shibuya 5-chome", code: "" },
+      { name: "高座", en: "Koza", code: "" },
+      { name: "高座渋谷", en: "Koza-Shibuya", code: "" },
+      { name: "下和田", en: "Shimowada", code: "" }
+    ],
+    allowedOrigins: ["代官", "南大和", "下和田"],
+    trainTypes: [
+      {
+        id: "limited_express",
+        name: "特急",
+        en: "limited express",
+        stops: ["代官", "南大和", "下和田"]
+      },
+      {
+        id: "express",
+        name: "急行",
+        en: "express",
+        stops: ["代官", "南大和", "高座渋谷"]
+      },
+      {
+        id: "semi_express",
+        name: "準急",
+        en: "semi-express",
+        stops: ["代官", "学校前", "南大和", "渋谷五丁目", "高座渋谷", "下和田"]
+      },
+      {
+        id: "local",
+        name: "各駅停車",
+        en: "local",
+        stops: ["代官", "南代官", "八幡橋", "学校前", "南大和", "渋谷五丁目", "高座", "高座渋谷", "下和田"]
+      }
+    ]
+  },
+  {
+    id: "ayase_line",
+    name: "綾瀬線",
+    announceNameJa: "綾瀬線",
+    announceNameEn: "Ayase Line",
+    stations: [
+      { name: "代官", en: "Daikan", code: "" },
+      { name: "山不二", en: "Yamafuji", code: "" },
+      { name: "代官三丁目", en: "Daikan 3-chome", code: "" },
+      { name: "本蓼川", en: "Hontadekawa", code: "" },
+      { name: "綾瀬大橋", en: "Ayase-Ohashi", code: "" },
+      { name: "与蔵山下", en: "Yozoyamashita", code: "" },
+      { name: "深谷", en: "Fukaya", code: "" },
+      { name: "綾瀬小学校前", en: "Ayase Elementary School", code: "" },
+      { name: "綾瀬", en: "Ayase", code: "" },
+      { name: "海老名", en: "Ebina", code: "" },
+      { name: "本厚木", en: "Hon-Atsugi", code: "" }
+    ],
+    allowedOrigins: ["代官", "綾瀬", "本厚木"],
+    trainTypes: [
+      {
+        id: "extra_limited_express",
+        name: "臨時特急",
+        en: "extra limited express",
+        stops: ["代官", "代官三丁目", "綾瀬", "海老名", "本厚木"]
+      },
+      {
+        id: "limited_express",
+        name: "特急",
+        en: "limited express",
+        stops: ["代官", "代官三丁目", "綾瀬"]
+      },
+      {
+        id: "express",
+        name: "急行",
+        en: "express",
+        stops: ["代官", "代官三丁目", "与蔵山下", "綾瀬小学校前", "綾瀬"]
+      },
+      {
+        id: "section_express",
+        name: "区間急行",
+        en: "section express",
+        stops: ["代官", "山不二", "代官三丁目", "与蔵山下", "深谷", "綾瀬小学校前", "綾瀬"]
+      },
+      {
+        id: "semi_express",
+        name: "準急",
+        en: "semi-express",
+        stops: ["代官", "山不二", "代官三丁目", "綾瀬大橋", "与蔵山下", "深谷", "綾瀬小学校前", "綾瀬"]
+      },
+      {
+        id: "local",
+        name: "各駅停車",
+        en: "local",
+        stops: ["代官", "山不二", "代官三丁目", "本蓼川", "綾瀬大橋", "与蔵山下", "深谷", "綾瀬小学校前", "綾瀬"]
+      }
+    ]
+  },
+  {
+    id: "suzuki_fujisawa_line",
+    name: "鈴木藤沢線",
+    announceNameJa: "鈴木線",
+    announceNameEn: "Suzuki Line",
+    stations: [
+      { name: "桜ヶ丘", en: "Sakuragaoka", code: "" },
+      { name: "鈴木家", en: "Suzukike", code: "" },
+      { name: "福田小学校", en: "Fukuda Elementary School", code: "" },
+      { name: "南大和", en: "Minami-Yamato", code: "" },
+      { name: "高座渋イオン前", en: "Kozashibu Aeon-mae", code: "" },
+      { name: "高座渋マクド前", en: "Kozashibu McDonald's-mae", code: "" },
+      { name: "長後セブン前", en: "Chogo 7-Eleven-mae", code: "" },
+      { name: "湘南台ファミマ前", en: "Shonandai FamilyMart-mae", code: "" },
+      { name: "高砂食堂前", en: "Takasago Shokudo-mae", code: "" },
+      { name: "富士スーパー前", en: "Fuji Super-mae", code: "" },
+      { name: "ドラマ藤沢前", en: "Dorama Fujisawa-mae", code: "" }
+    ],
+    allowedOrigins: ["桜ヶ丘", "鈴木家", "南大和", "ドラマ藤沢前"],
+    trainTypes: [
+      {
+        id: "local",
+        name: "各駅停車",
+        en: "local",
+        stops: ["桜ヶ丘", "鈴木家", "福田小学校", "南大和", "高座渋イオン前", "高座渋マクド前", "長後セブン前", "湘南台ファミマ前", "高砂食堂前", "富士スーパー前", "ドラマ藤沢前"]
+      }
+    ]
+  },
+  {
+    id: "mitsukyo_line",
+    name: "三ツ境線",
+    announceNameJa: "三ツ境線",
+    announceNameEn: "Mitsukyo Line",
+    stations: [
+      { name: "桜ヶ丘", en: "Sakuragaoka", code: "" },
+      { name: "三ツ境", en: "Mitsukyo", code: "" }
+    ],
+    allowedOrigins: ["桜ヶ丘", "三ツ境"],
+    trainTypes: [
+      {
+        id: "unset",
+        name: "（種別未設定）",
+        displayName: "",
+        en: "",
+        stops: ["桜ヶ丘", "三ツ境"]
+      }
+    ]
+  },
+  {
+    id: "suzuki_ayase_line",
+    name: "鈴木綾瀬線",
+    announceNameJa: "鈴木綾瀬線",
+    announceNameEn: "Suzuki-Ayase Line",
+    stations: [
+      { name: "鈴木家", en: "Suzukike", code: "" },
+      { name: "代官3丁目", en: "Daikan 3-chome", code: "" },
+      { name: "綾瀬大橋", en: "Ayase-Ohashi", code: "" },
+      { name: "綾瀬セブン前", en: "Ayase 7-Eleven-mae", code: "" },
+      { name: "綾瀬吉野家前", en: "Ayase Yoshinoya-mae", code: "" }
+    ],
+    allowedOrigins: ["鈴木家", "綾瀬吉野家前"],
+    trainTypes: [
+      {
+        id: "unset",
+        name: "（種別未設定）",
+        displayName: "",
+        en: "",
+        stops: ["鈴木家", "代官3丁目", "綾瀬大橋", "綾瀬セブン前", "綾瀬吉野家前"]
+      }
+    ]
+  },
+  {
+    id: "suzuki_ie_line",
+    name: "鈴木IE線",
+    announceNameJa: "鈴木IE線",
+    announceNameEn: "Suzuki IE Line",
+    stations: [
+      { name: "鈴木家", en: "Suzukike", code: "" },
+      { name: "十字架前", en: "Jujika-mae", code: "" },
+      { name: "スクールIE前", en: "School IE-mae", code: "" }
+    ],
+    allowedOrigins: ["鈴木家", "スクールIE前"],
+    trainTypes: [
+      {
+        id: "unset",
+        name: "（種別未設定）",
+        displayName: "",
+        en: "",
+        stops: ["鈴木家", "十字架前", "スクールIE前"]
+      }
+    ]
+  }
+];
+
+function findLineById(lineId) {
+  return LINES_DATA.find(l => l.id === lineId) || null;
+}
+
+/**
+ * 乗り換え案内取得ロジック
+ */
+function getTransferAnnouncements(stationName, currentLineId, isThroughToSuzuki) {
+  let jaList = [];
+  let enList = [];
+
+  if (stationName === "大和" && currentLineId === "fukuda_line") {
+    jaList = ["小田急江ノ島線", "相鉄線"];
+    enList = ["the Odakyu Enoshima Line", "the Sotetsu Line"];
+  } else if (stationName === "鈴木家") {
+    if (currentLineId === "fukuda_line") {
+      jaList = ["鈴木線"];
+      enList = ["the Suzuki Line"];
+    } else if (currentLineId === "suzuki_fujisawa_line") {
+      jaList = ["福田線"];
+      enList = ["the Fukuda Line"];
+    }
+  } else if (stationName === "桜ヶ丘") {
+    if (currentLineId === "fukuda_line" || currentLineId === "sakuragaoka_branch") {
+      jaList = ["三ツ境線", "小田急江ノ島線"];
+      enList = ["the Mitsukyo Line", "the Odakyu Enoshima Line"];
+    } else if (currentLineId === "suzuki_fujisawa_line") {
+      jaList = ["小田急江ノ島線"];
+      enList = ["the Odakyu Enoshima Line"];
+    }
+  } else if (stationName === "福田小学校") {
+    if (currentLineId === "fukuda_line" || currentLineId === "suzuki_fujisawa_line") {
+      jaList = ["代官線"];
+      enList = ["the Daikan Line"];
+    }
+  } else if (stationName === "学校前" && currentLineId === "daikan_line") {
+    jaList = ["鈴木線", "福田線"];
+    enList = ["the Suzuki Line", "the Fukuda Line"];
+  } else if (stationName === "南大和") {
+    if (currentLineId === "fukuda_line") {
+      if (!isThroughToSuzuki) {
+        jaList.push("鈴木線・高砂食堂前方面");
+        enList.push("the Suzuki Line for Takasago Shokudo-mae");
+      }
+      jaList.push("代官線・下和田方面");
+      enList.push("the Daikan Line for Shimowada");
+    } else if (currentLineId === "daikan_line") {
+      jaList = ["福田線・福田七丁目方面", "鈴木線・鈴木家、三ツ境方面"];
+      enList = ["the Fukuda Line for Fukuda 7-chome", "the Suzuki Line for Suzukike and Mitsukyo"];
+    } else if (currentLineId === "suzuki_fujisawa_line") {
+      jaList = ["福田線・福田七丁目方面", "代官線・代官方面"];
+      enList = ["the Fukuda Line for Fukuda 7-chome", "the Daikan Line for Daikan"];
+    }
+  } else if (stationName === "代官") {
+    if (currentLineId === "daikan_branch" || currentLineId === "fukuda_line") {
+      jaList = ["代官・綾瀬線"];
+      enList = ["the Daikan and Ayase Lines"];
+    } else if (currentLineId === "daikan_line" || currentLineId === "ayase_line") {
+      jaList = ["福田線"];
+      enList = ["the Fukuda Line"];
+    }
+  }
+
+  return { ja: jaList, en: enList };
+}
+
+/**
+ * アプリケーション状態管理
+ */
+const state = {
+  authenticated: false,
+  lineId: "fukuda_line",
+  originName: "大和",
+  typeId: "express",
+  destName: "南大和",
+  isThrough: false,
+  throughLineId: "",
+  throughDestName: "",
+  isTypeChange: false,
+  typeChangeStation: "",
+  newTypeId: "",
+  routeStations: [],
+  stopStations: [],
+  currentStopIndex: 0,
+  broadcastMode: "departure", // "departure" | "arrival"
+  doorSide: null,
+  volume: 1.0
+};
+
+function updateClock() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  const hh = String(now.getHours()).padStart(2, "0");
+  const mm = String(now.getMinutes()).padStart(2, "0");
+  const ss = String(now.getSeconds()).padStart(2, "0");
+  document.getElementById("clockDisplay").textContent = `${y}/${m}/${d} ${hh}:${mm}:${ss}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+/**
+ * =====================================================================
+ * パスワード認証処理 (kesoma11)
+ * =====================================================================
+ */
+const passwordDisplay = document.getElementById("passwordDisplay");
+const keypadRows = document.getElementById("keypadRows");
+const showPasswordCheck = document.getElementById("showPasswordCheck");
+const backspaceBtn = document.getElementById("backspaceBtn");
+const clearPinBtn = document.getElementById("clearPinBtn");
+const loginBtn = document.getElementById("loginBtn");
+const loginError = document.getElementById("loginError");
+
+let enteredPassword = "";
+
+function renderPasswordDisplay() {
+  if (!enteredPassword) {
+    passwordDisplay.textContent = "未入力";
+    passwordDisplay.style.color = "#94a3b8";
+    return;
+  }
+  passwordDisplay.style.color = "#0f172a";
+  passwordDisplay.textContent = showPasswordCheck.checked
+    ? enteredPassword
+    : "•".repeat(enteredPassword.length);
+}
+
+function initKeypad() {
+  const rows = [
+    ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
+    ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"],
+    ["a", "s", "d", "f", "g", "h", "j", "k", "l"],
+    ["z", "x", "c", "v", "b", "n", "m"]
+  ];
+  keypadRows.innerHTML = "";
+  rows.forEach(rowKeys => {
+    const rowEl = document.createElement("div");
+    rowEl.className = "keypad-row";
+    rowKeys.forEach(ch => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "key-btn";
+      btn.textContent = ch;
+      btn.addEventListener("click", () => {
+        if (enteredPassword.length >= 24) return;
+        enteredPassword += ch;
+        loginError.textContent = "";
+        renderPasswordDisplay();
+      });
+      rowEl.appendChild(btn);
+    });
+    keypadRows.appendChild(rowEl);
+  });
+  renderPasswordDisplay();
+}
+
+showPasswordCheck.addEventListener("change", () => {
+  renderPasswordDisplay();
+});
+
+backspaceBtn.addEventListener("click", () => {
+  enteredPassword = enteredPassword.slice(0, -1);
+  loginError.textContent = "";
+  renderPasswordDisplay();
+});
+
+clearPinBtn.addEventListener("click", () => {
+  enteredPassword = "";
+  loginError.textContent = "";
+  renderPasswordDisplay();
+});
+
+function attemptLogin() {
+  if (enteredPassword === "kesoma11") {
+    state.authenticated = true;
+    loginError.textContent = "";
+    unlockAudioContext();
+    document.getElementById("toggleScreenBtn").style.display = "inline-block";
+    switchScreen("setupScreen");
+  } else {
+    loginError.textContent = "パスワードが正しくありません。";
+    enteredPassword = "";
+    renderPasswordDisplay();
+  }
+}
+
+loginBtn.addEventListener("click", attemptLogin);
+initKeypad();
+
+/**
+ * =====================================================================
+ * 設定画面の連動ロジック
+ * =====================================================================
+ */
+const lineSelect = document.getElementById("lineSelect");
+const originSelect = document.getElementById("originSelect");
+const typeSelect = document.getElementById("typeSelect");
+const destSelect = document.getElementById("destSelect");
+
+const throughCheck = document.getElementById("throughCheck");
+const throughOptions = document.getElementById("throughOptions");
+const throughLineSelect = document.getElementById("throughLineSelect");
+
+const typeChangeCheck = document.getElementById("typeChangeCheck");
+const typeChangeOptions = document.getElementById("typeChangeOptions");
+const typeChangeStationSelect = document.getElementById("typeChangeStationSelect");
+const newTypeSelect = document.getElementById("newTypeSelect");
+
+function initSetupForm() {
+  lineSelect.innerHTML = "";
+  LINES_DATA.forEach(l => {
+    const opt = document.createElement("option");
+    opt.value = l.id;
+    opt.textContent = l.name;
+    lineSelect.appendChild(opt);
+  });
+  onLineChange();
+}
+
+function onLineChange() {
+  const line = findLineById(lineSelect.value);
+  originSelect.innerHTML = "";
+  line.allowedOrigins.forEach(stName => {
+    const opt = document.createElement("option");
+    opt.value = stName;
+    opt.textContent = stName;
+    originSelect.appendChild(opt);
+  });
+  onOriginChange();
+}
+
+function onOriginChange() {
+  const line = findLineById(lineSelect.value);
+  const origin = originSelect.value;
+
+  typeSelect.innerHTML = "";
+  line.trainTypes.forEach(tt => {
+    if (tt.allowedOrigins && !tt.allowedOrigins.includes(origin)) return;
+    if (!tt.stops.includes(origin)) return;
+
+    const opt = document.createElement("option");
+    opt.value = tt.id;
+    opt.textContent = tt.name;
+    typeSelect.appendChild(opt);
+  });
+
+  onTypeChange();
+}
+
+function onTypeChange() {
+  const line = findLineById(lineSelect.value);
+  const origin = originSelect.value;
+  const tt = line.trainTypes.find(t => t.id === typeSelect.value);
+  if (!tt) return;
+
+  destSelect.innerHTML = "";
+
+  if (tt.fixedDestination) {
+    const opt = document.createElement("option");
+    opt.value = tt.fixedDestination;
+    opt.textContent = tt.fixedDestination;
+    destSelect.appendChild(opt);
+  } else {
+    const originIdx = tt.stops.indexOf(origin);
+    tt.stops.forEach((stName, idx) => {
+      if (idx === originIdx) return;
+      const opt = document.createElement("option");
+      opt.value = stName;
+      opt.textContent = stName;
+      destSelect.appendChild(opt);
+    });
+    if (originIdx === 0 && destSelect.options.length > 0) {
+      destSelect.selectedIndex = destSelect.options.length - 1;
+    }
+  }
+
+  updateThroughOptions();
+  updateTypeChangeOptions();
+}
+
+function getConnectedThroughLines(currentLineId, dest) {
+  if (!dest) return [];
+  return LINES_DATA.filter(l => l.id !== currentLineId && l.stations.some(s => s.name === dest));
+}
+
+function getThroughLineDisplayLabel(tLine) {
+  if (tLine.id === "suzuki_fujisawa_line") return "鈴木線";
+  if (tLine.id === "daikan_line") return "代官線";
+  return tLine.announceNameJa || tLine.name;
+}
+
+function updateThroughOptions() {
+  const currentLineId = lineSelect.value;
+  const dest = destSelect.value;
+  throughLineSelect.innerHTML = "";
+
+  const candidates = getConnectedThroughLines(currentLineId, dest);
+  if (candidates.length === 0) {
+    const opt = document.createElement("option");
+    opt.value = "";
+    opt.textContent = "直通先の路線なし";
+    throughLineSelect.appendChild(opt);
+    return;
+  }
+
+  candidates.forEach(tLine => {
+    const opt = document.createElement("option");
+    opt.value = tLine.id;
+    opt.textContent = getThroughLineDisplayLabel(tLine);
+    throughLineSelect.appendChild(opt);
+  });
+}
+
+function updateTypeChangeOptions() {
+  const line = findLineById(lineSelect.value);
+  const origin = originSelect.value;
+  const dest = destSelect.value;
+  const tt = line.trainTypes.find(t => t.id === typeSelect.value);
+
+  typeChangeStationSelect.innerHTML = "";
+  newTypeSelect.innerHTML = "";
+  if (!tt) return;
+
+  const stops = tt.stops;
+  const idx1 = stops.indexOf(origin);
+  const idx2 = stops.indexOf(dest);
+  if (idx1 === -1 || idx2 === -1) return;
+
+  const step = idx1 < idx2 ? 1 : -1;
+  for (let i = idx1 + step; i !== idx2; i += step) {
+    const opt = document.createElement("option");
+    opt.value = stops[i];
+    opt.textContent = stops[i];
+    typeChangeStationSelect.appendChild(opt);
+  }
+
+  const selectedThroughLineId = throughLineSelect.value || "";
+
+  if (throughCheck.checked && selectedThroughLineId) {
+    const opt = document.createElement("option");
+    opt.value = dest;
+    opt.textContent = `${dest}（直通境界駅）`;
+    typeChangeStationSelect.appendChild(opt);
+  }
+
+  const targetLine = (throughCheck.checked && typeChangeStationSelect.value === dest && selectedThroughLineId)
+    ? findLineById(selectedThroughLineId)
+    : line;
+
+  if (targetLine) {
+    targetLine.trainTypes.forEach(t => {
+      const opt = document.createElement("option");
+      opt.value = t.id;
+      opt.textContent = t.name;
+      newTypeSelect.appendChild(opt);
+    });
+  }
+}
+
+lineSelect.addEventListener("change", onLineChange);
+originSelect.addEventListener("change", onOriginChange);
+typeSelect.addEventListener("change", onTypeChange);
+destSelect.addEventListener("change", () => {
+  updateThroughOptions();
+  updateTypeChangeOptions();
+});
+throughCheck.addEventListener("change", () => {
+  throughOptions.style.display = throughCheck.checked ? "flex" : "none";
+  updateThroughOptions();
+  updateTypeChangeOptions();
+});
+throughLineSelect.addEventListener("change", updateTypeChangeOptions);
+typeChangeCheck.addEventListener("change", () => {
+  typeChangeOptions.style.display = typeChangeCheck.checked ? "flex" : "none";
+  updateTypeChangeOptions();
+});
+typeChangeStationSelect.addEventListener("change", updateTypeChangeOptions);
+
+document.getElementById("startSystemBtn").addEventListener("click", () => {
+  unlockAudioContext();
+
+  const lineId = lineSelect.value;
+  const originName = originSelect.value;
+  const typeId = typeSelect.value;
+  const destName = destSelect.value;
+  const selectedThroughLine = throughCheck.checked ? findLineById(throughLineSelect.value) : null;
+  const isThrough = Boolean(selectedThroughLine);
+  const throughLineId = isThrough ? selectedThroughLine.id : "";
+  const throughDestName = isThrough
+    ? (selectedThroughLine.stations.find(s => s.name !== destName)?.name || destName)
+    : "";
+  const isTypeChange = typeChangeCheck.checked && Boolean(typeChangeStationSelect.value);
+  const typeChangeStation = isTypeChange ? typeChangeStationSelect.value : "";
+  const newTypeId = isTypeChange ? newTypeSelect.value : "";
+
+  const line = findLineById(lineId);
+  const tt = line.trainTypes.find(t => t.id === typeId);
+
+  const baseStations = tt.customRoute ? tt.customRoute : line.stations;
+  const iStart = baseStations.findIndex(s => s.name === originName);
+  const iEnd = baseStations.findIndex(s => s.name === destName);
+  const step = iStart <= iEnd ? 1 : -1;
+
+  let fullRoute = [];
+  for (let i = iStart; ; i += step) {
+    const st = baseStations[i];
+    const isStop = tt.stops.includes(st.name);
+    fullRoute.push({
+      ...st,
+      lineId: line.id,
+      lineName: line.name,
+      lineAnnounceJa: line.announceNameJa,
+      lineAnnounceEn: line.announceNameEn,
+      isStop: isStop
+    });
+    if (i === iEnd) break;
+  }
+
+  if (isThrough) {
+    const tLine = findLineById(throughLineId);
+    const tType = (isTypeChange && typeChangeStation === destName)
+      ? (tLine.trainTypes.find(t => t.id === newTypeId) || tLine.trainTypes[0])
+      : tLine.trainTypes[0];
+
+    const tStart = tLine.stations.findIndex(s => s.name === destName);
+    const tEnd = tLine.stations.findIndex(s => s.name === throughDestName);
+    if (tStart !== -1 && tEnd !== -1) {
+      const tStep = tStart <= tEnd ? 1 : -1;
+      for (let i = tStart + tStep; ; i += tStep) {
+        const st = tLine.stations[i];
+        const isStop = tType.stops.includes(st.name);
+        fullRoute.push({
+          ...st,
+          lineId: tLine.id,
+          lineName: tLine.name,
+          lineAnnounceJa: tLine.announceNameJa,
+          lineAnnounceEn: tLine.announceNameEn,
+          isStop: isStop
+        });
+        if (i === tEnd) break;
+      }
+    }
+  }
+
+  if (isTypeChange) {
+    const changeIdx = fullRoute.findIndex(s => s.name === typeChangeStation);
+    if (changeIdx !== -1) {
+      const targetLineId = fullRoute[changeIdx].lineId;
+      const targetLine = findLineById(targetLineId);
+      const changedType = targetLine.trainTypes.find(t => t.id === newTypeId);
+      if (changedType) {
+        for (let i = changeIdx + 1; i < fullRoute.length; i++) {
+          if (fullRoute[i].lineId === targetLineId) {
+            fullRoute[i].isStop = changedType.stops.includes(fullRoute[i].name);
+          }
+        }
+      }
+    }
+  }
+
+  const stopsOnly = fullRoute.filter(s => s.isStop);
+
+  Object.assign(state, {
+    lineId,
+    originName,
+    typeId,
+    destName,
+    isThrough,
+    throughLineId,
+    throughDestName,
+    isTypeChange,
+    typeChangeStation,
+    newTypeId,
+    routeStations: fullRoute,
+    stopStations: stopsOnly,
+    currentStopIndex: 0,
+    broadcastMode: "departure",
+    doorSide: null
+  });
+
+  switchScreen("operationScreen");
+  renderOperationScreen();
+});
+
+function switchScreen(screenId) {
+  if (!state.authenticated && screenId !== "loginScreen") return;
+  document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+  document.getElementById(screenId).classList.add("active");
+  const toggleBtn = document.getElementById("toggleScreenBtn");
+  toggleBtn.textContent = (screenId === "setupScreen") ? "放送画面へ" : "設定画面へ戻る";
+  stopSpeech();
+}
+
+document.getElementById("toggleScreenBtn").addEventListener("click", () => {
+  const isSetup = document.getElementById("setupScreen").classList.contains("active");
+  switchScreen(isSetup ? "operationScreen" : "setupScreen");
+});
+
+function getActiveTrainTypeInfo() {
+  const line = findLineById(state.lineId);
+  const initialType = line.trainTypes.find(t => t.id === state.typeId);
+  const currentSt = state.stopStations[state.currentStopIndex];
+
+  if (state.isTypeChange) {
+    const changeStopIdx = state.stopStations.findIndex(s => s.name === state.typeChangeStation);
+    if (changeStopIdx !== -1 && state.currentStopIndex >= changeStopIdx) {
+      const targetLine = findLineById(currentSt.lineId);
+      const changedType = targetLine.trainTypes.find(t => t.id === state.newTypeId);
+      if (changedType) return changedType;
+    }
+  }
+  return initialType;
+}
+
+function getFinalDestinationStation() {
+  return state.stopStations[state.stopStations.length - 1];
+}
+
+/**
+ * 日本語全文 ＋ 英語全文の両方を生成する（再生押下で日本語→英語を連続全文再生）
+ */
+function buildBilingualAnnouncement() {
+  const currentSt = state.stopStations[state.currentStopIndex];
+  const nextSt = state.stopStations[state.currentStopIndex + 1];
+  const finalDest = getFinalDestinationStation();
+  const activeType = getActiveTrainTypeInfo();
+
+  const typeJa = activeType.displayName !== undefined ? activeType.displayName : activeType.name;
+  const typeEn = activeType.en;
+
+  // ====== ⑥ 到着前案内モード ======
+  if (state.broadcastMode === "arrival") {
+    if (!nextSt) {
+      return {
+        ja: "本日も大和自転車鉄道をご利用くださいましてありがとうございました。",
+        en: "Thank you for riding Yamato Bicycle Railway."
+      };
+    }
+    const isTerminalNext = (state.currentStopIndex + 1 === state.stopStations.length - 1);
+    const isThroughToSuzuki = state.isThrough && state.throughLineId === "suzuki_fujisawa_line";
+    const transfers = getTransferAnnouncements(nextSt.name, nextSt.lineId, isThroughToSuzuki);
+
+    // 日本語
+    const termPartJa = isTerminalNext ? "、終点" : "";
+    let jaParts = [`まもなく${nextSt.name}、${nextSt.name}${termPartJa}です。`];
+    if (transfers.ja.length > 0) {
+      jaParts.push(`${transfers.ja.join("、")}はお乗り換えです。`);
+    }
+    if (state.doorSide === "left") {
+      jaParts.push("お出口は左側です。");
+    } else if (state.doorSide === "right") {
+      jaParts.push("お出口は右側です。");
+    }
+
+    // 英語
+    const codePartEn = nextSt.code ? `, ${nextSt.code}` : "";
+    const termPartEn = isTerminalNext ? ", the last stop" : "";
+    let enParts = [`We will soon be arriving at ${nextSt.en}${codePartEn}${termPartEn}.`];
+    if (transfers.en.length > 0) {
+      enParts.push(`Please change here for ${transfers.en.join(" and ")}.`);
+    }
+    if (state.doorSide === "left") {
+      enParts.push("The doors on the left side will open.");
+    } else if (state.doorSide === "right") {
+      enParts.push("The doors on the right side will open.");
+    }
+
+    return {
+      ja: jaParts.join(""),
+      en: enParts.join(" ")
+    };
+  }
+
+  // ====== ①〜⑤ 出発・次駅案内（全文一括） ======
+  if (!nextSt) {
+    return {
+      ja: "終点に到着しました。",
+      en: "We have arrived at the terminal."
+    };
+  }
+
+  let jaSentences = [];
+  let enSentences = [];
+
+  // ① ご利用へのお礼（始発駅、または南大和駅出発後）
+  const isOrigin = (state.currentStopIndex === 0);
+  const isMinamiYamato = (currentSt.name === "南大和");
+  if (isOrigin || isMinamiYamato) {
+    jaSentences.push("本日も大和自転車鉄道をご利用くださいましてありがとうございます。");
+    enSentences.push("Thank you for using Yamato Bicycle Railway.");
+  }
+
+  // ② 列車種別・行き先の案内
+  if (state.isThrough) {
+    const tLine = findLineById(state.throughLineId);
+    const typePartJa = typeJa ? `${typeJa}、` : "";
+    const typePartEn = typeEn ? `${typeEn} ` : "";
+    jaSentences.push(`この電車は${tLine.announceNameJa}直通、${typePartJa}${finalDest.name}行きです。`);
+    enSentences.push(`This is the ${typePartEn}train bound for ${finalDest.en}, with through service to the ${tLine.announceNameEn}.`);
+  } else {
+    const typePartJa = typeJa ? `${typeJa}、` : "";
+    const typePartEn = typeEn ? `${typeEn} ` : "";
+    jaSentences.push(`この電車は${currentSt.lineAnnounceJa}、${typePartJa}${finalDest.name}行きです。`);
+    enSentences.push(`This is the ${currentSt.lineAnnounceEn} ${typePartEn}train bound for ${finalDest.en}.`);
+  }
+
+  // ③ 種別変更の案内
+  if (state.isTypeChange) {
+    const changeStopIdx = state.stopStations.findIndex(s => s.name === state.typeChangeStation);
+    if (changeStopIdx !== -1 && state.currentStopIndex < changeStopIdx) {
+      const changeStObj = state.stopStations[changeStopIdx];
+      const targetLine = findLineById(changeStObj ? changeStObj.lineId : state.lineId);
+      const nextTypeObj = targetLine.trainTypes.find(t => t.id === state.newTypeId);
+      const nextTypeJa = nextTypeObj ? (nextTypeObj.displayName !== undefined ? nextTypeObj.displayName : nextTypeObj.name) : "";
+      const nextTypeEn = nextTypeObj ? nextTypeObj.en : "";
+
+      jaSentences.push(`この電車は${state.typeChangeStation}から、${nextTypeJa}になります。`);
+      enSentences.push(`This train will change to a ${nextTypeEn} train from ${changeStObj.en}.`);
+    }
+  }
+
+  // ④ 停車駅の案内
+  const remainingStops = state.stopStations.slice(state.currentStopIndex + 1);
+  if (remainingStops.length >= 2) {
+    const namesJa = remainingStops.map(s => s.name);
+    jaSentences.push(`停車駅は、${namesJa.join("、")}です。`);
+
+    const namesEn = remainingStops.map(s => s.en);
+    const lastEn = namesEn.pop();
+    enSentences.push(`This train stops at ${namesEn.join(", ")}, and ${lastEn}.`);
+  }
+
+  // ⑤ 次駅案内（ここで全文終了）
+  const isTerminalNext = (state.currentStopIndex + 1 === state.stopStations.length - 1);
+  const termPartJa = isTerminalNext ? "、終点" : "";
+  jaSentences.push(`次は${nextSt.name}${termPartJa}です。`);
+
+  const codePartEn = nextSt.code ? `, ${nextSt.code}` : "";
+  const termPartEn = isTerminalNext ? ", the last stop" : "";
+  enSentences.push(`The next station is ${nextSt.en}${codePartEn}${termPartEn}.`);
+
+  return {
+    ja: jaSentences.join(""),
+    en: enSentences.join(" ")
+  };
+}
+
+function renderOperationScreen() {
+  const currentSt = state.stopStations[state.currentStopIndex];
+  const nextSt = state.stopStations[state.currentStopIndex + 1];
+  const finalDest = getFinalDestinationStation();
+  const activeType = getActiveTrainTypeInfo();
+
+  document.getElementById("dispLine").textContent = currentSt.lineName;
+  document.getElementById("dispCurrentStation").textContent =
+    currentSt.code ? `${currentSt.name} (${currentSt.code})` : currentSt.name;
+  document.getElementById("dispModeName").textContent =
+    state.broadcastMode === "departure" ? "① 出発・次駅案内（全文）" : "② 到着前案内";
+
+  const typeLabel = activeType.displayName !== undefined ? activeType.displayName : activeType.name;
+  const typeBox = document.getElementById("dispTrainType");
+  if (typeLabel) {
+    typeBox.style.display = "inline-block";
+    typeBox.textContent = typeLabel;
+  } else {
+    typeBox.style.display = "none";
+  }
+  document.getElementById("dispDestination").textContent = `${finalDest.name}行き`;
+
+  if (nextSt) {
+    document.getElementById("dispNextStation").textContent = nextSt.name;
+    document.getElementById("dispNextCode").textContent = nextSt.code ? `(${nextSt.code})` : "";
+  } else {
+    document.getElementById("dispNextStation").textContent = "終点到着";
+    document.getElementById("dispNextCode").textContent = "";
+  }
+
+  document.getElementById("doorLeftBtn").classList.toggle("selected", state.doorSide === "left");
+  document.getElementById("doorRightBtn").classList.toggle("selected", state.doorSide === "right");
+
+  document.getElementById("tabDeparture").classList.toggle("active", state.broadcastMode === "departure");
+  document.getElementById("tabArrival").classList.toggle("active", state.broadcastMode === "arrival");
+
+  const bilingual = buildBilingualAnnouncement();
+  document.getElementById("previewText").innerHTML =
+    `<div>${bilingual.ja}</div><div style="color:#93c5fd; margin-top:6px; font-size:0.98rem;">${bilingual.en}</div>`;
+
+  document.getElementById("routeSummaryText").textContent =
+    `運転区間: ${state.stopStations[0].name} → ${finalDest.name}（停車駅数: ${state.stopStations.length}駅）`;
+}
+
+/**
+ * =====================================================================
+ * Web Speech API 音声合成（日本語全文 → 英語全文 連続再生）
+ * =====================================================================
+ */
+let availableVoices = [];
+let isPaused = false;
+let currentUtterances = [];
+
+function loadVoices() {
+  if ("speechSynthesis" in window) {
+    availableVoices = window.speechSynthesis.getVoices();
+  }
+}
+if ("speechSynthesis" in window) {
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function unlockAudioContext() {
+  if (!("speechSynthesis" in window)) return;
+  try {
+    const silent = new SpeechSynthesisUtterance("");
+    silent.volume = 0;
+    window.speechSynthesis.speak(silent);
+  } catch (e) {}
+}
+
+function getBestVoice(langCode) {
+  if (!availableVoices || availableVoices.length === 0) {
+    loadVoices();
+  }
+  const prefix = langCode.startsWith("en") ? "en" : "ja";
+  return (
+    availableVoices.find(v => v.lang.toLowerCase() === langCode.toLowerCase()) ||
+    availableVoices.find(v => v.lang.toLowerCase().startsWith(prefix)) ||
+    null
+  );
+}
+
+function showVoiceNotice(msg) {
+  const box = document.getElementById("voiceNoticeBox");
+  if (msg) {
+    box.style.display = "block";
+    box.textContent = msg;
+  } else {
+    box.style.display = "none";
+  }
+}
+
+function stopSpeech() {
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+  currentUtterances = [];
+  isPaused = false;
+  document.getElementById("playMainBtn").classList.remove("playing");
+  document.getElementById("pauseResumeBtn").textContent = "一時停止";
+  document.getElementById("speechStatusText").textContent = "待機中";
+}
+
+function speakFullAnnouncement() {
+  const bilingual = buildBilingualAnnouncement();
+  if (!bilingual.ja && !bilingual.en) return;
+
+  if (!("speechSynthesis" in window)) {
+    showVoiceNotice("お使いのブラウザは音声合成に対応していません。Chrome・Safari・Edgeなど標準ブラウザで開いてください。");
+    return;
+  }
+
+  showVoiceNotice("");
+  stopSpeech();
+
+  if (window.speechSynthesis.paused) {
+    window.speechSynthesis.resume();
+  }
+
+  const jaVoice = getBestVoice("ja-JP");
+  const enVoice = getBestVoice("en-US");
+
+  const jaChunks = (bilingual.ja.match(/[^。]+。?/g) || [bilingual.ja])
+    .map(c => c.trim()).filter(Boolean)
+    .map(text => ({ text, lang: "ja-JP", voice: jaVoice, rate: 1.0 }));
+
+  const enChunks = (bilingual.en.match(/[^.!?]+[.!?]+/g) || [bilingual.en])
+    .map(c => c.trim()).filter(Boolean)
+    .map(text => ({ text, lang: "en-US", voice: enVoice, rate: 0.95 }));
+
+  const queueItems = [...jaChunks, ...enChunks];
+
+  document.getElementById("playMainBtn").classList.add("playing");
+  document.getElementById("speechStatusText").textContent = "放送再生中（日本語 → 英語）...";
+
+  queueItems.forEach((item, idx) => {
+    const utter = new SpeechSynthesisUtterance(item.text);
+    utter.lang = item.lang;
+    if (item.voice) {
+      utter.voice = item.voice;
+    }
+    utter.volume = state.volume;
+    utter.rate = item.rate;
+    utter.pitch = 1.0;
+
+    if (idx === queueItems.length - 1) {
+      utter.onend = () => {
+        document.getElementById("playMainBtn").classList.remove("playing");
+        document.getElementById("pauseResumeBtn").textContent = "一時停止";
+        isPaused = false;
+        if (state.broadcastMode === "departure") {
+          document.getElementById("speechStatusText").textContent = "全文再生完了（到着時は「到着前放送へ切替」を押してください）";
+        } else {
+          document.getElementById("speechStatusText").textContent = "到着前放送完了";
+        }
+      };
+    }
+
+    utter.onerror = (e) => {
+      if (e.error !== "interrupted" && e.error !== "canceled") {
+        document.getElementById("playMainBtn").classList.remove("playing");
+        document.getElementById("speechStatusText").textContent = "音声再生エラー";
+        showVoiceNotice("音声が再生できない場合：端末の消音モード解除、音量確認、またはLINE/アプリ内ブラウザではなくSafari/Chromeで開いているか確認してください。");
+      }
+    };
+
+    currentUtterances.push(utter);
+    window.speechSynthesis.speak(utter);
+  });
+}
+
+document.getElementById("playMainBtn").addEventListener("click", () => {
+  if ("speechSynthesis" in window && window.speechSynthesis.paused && isPaused) {
+    window.speechSynthesis.resume();
+    isPaused = false;
+    document.getElementById("pauseResumeBtn").textContent = "一時停止";
+    document.getElementById("speechStatusText").textContent = "放送再生中...";
+    return;
+  }
+  speakFullAnnouncement();
+});
+
+document.getElementById("pauseResumeBtn").addEventListener("click", () => {
+  if (!("speechSynthesis" in window)) return;
+  if (window.speechSynthesis.speaking && !isPaused) {
+    window.speechSynthesis.pause();
+    isPaused = true;
+    document.getElementById("pauseResumeBtn").textContent = "再生再開";
+    document.getElementById("speechStatusText").textContent = "一時停止中";
+  } else if (isPaused) {
+    window.speechSynthesis.resume();
+    isPaused = false;
+    document.getElementById("pauseResumeBtn").textContent = "一時停止";
+    document.getElementById("speechStatusText").textContent = "放送再生中...";
+  }
+});
+
+document.getElementById("stopBtn").addEventListener("click", () => {
+  stopSpeech();
+});
+
+document.getElementById("tabDeparture").addEventListener("click", () => {
+  stopSpeech();
+  state.broadcastMode = "departure";
+  renderOperationScreen();
+});
+
+document.getElementById("tabArrival").addEventListener("click", () => {
+  stopSpeech();
+  state.broadcastMode = "arrival";
+  renderOperationScreen();
+});
+
+document.getElementById("switchToArrivalBtn").addEventListener("click", () => {
+  stopSpeech();
+  state.broadcastMode = (state.broadcastMode === "departure") ? "arrival" : "departure";
+  renderOperationScreen();
+});
+
+document.getElementById("nextStationBtn").addEventListener("click", () => {
+  stopSpeech();
+  if (state.currentStopIndex < state.stopStations.length - 1) {
+    state.currentStopIndex++;
+    state.doorSide = null;
+    if (state.currentStopIndex === state.stopStations.length - 1) {
+      state.broadcastMode = "arrival";
+    } else {
+      state.broadcastMode = "departure";
+    }
+    renderOperationScreen();
+  } else {
+    alert("すでに終着駅に到達しています。");
+  }
+});
+
+document.getElementById("doorLeftBtn").addEventListener("click", () => {
+  state.doorSide = (state.doorSide === "left") ? null : "left";
+  renderOperationScreen();
+});
+
+document.getElementById("doorRightBtn").addEventListener("click", () => {
+  state.doorSide = (state.doorSide === "right") ? null : "right";
+  renderOperationScreen();
+});
+
+const volumeSlider = document.getElementById("volumeSlider");
+volumeSlider.addEventListener("input", () => {
+  state.volume = parseFloat(volumeSlider.value);
+  document.getElementById("volumeValue").textContent = `${Math.round(state.volume * 100)}%`;
+});
+
+initSetupForm();
+</script>
+</body>
+</html>
